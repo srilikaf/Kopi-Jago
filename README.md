@@ -13,7 +13,7 @@
 - **Manajemen Pengguna** — Pengelolaan akun dan hak akses pengguna.
 - **Responsive Design** — Tampilan yang menyesuaikan berbagai ukuran layar.
 
-*Catatan: Fitur akan disesuaikan dengan implementasi aplikasi yang sedang dikembangkan.*
+*Catatan: Fitur akan disesuaikan dengan implementasi aplikasi.*
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Teknologi | Kegunaan |
 |---|---|
-| Laravel 10 | Backend Framework |
+| Laravel 11 | Backend Framework |
 | React.js | Frontend Library |
 | Inertia.js | Integrasi Laravel dan React |
 | Tailwind CSS 3 | Styling dan UI |
@@ -53,9 +53,7 @@ Aplikasi menggunakan konsep **Minimalist Corporate SaaS** dengan kombinasi warna
 
 ## 💻 Persyaratan Sistem
 
-Pastikan perangkat telah memiliki:
-
-- PHP 8.1 atau lebih baru.
+- PHP 8.2 atau lebih baru.
 - Composer.
 - Node.js dan NPM.
 - MySQL.
@@ -192,7 +190,7 @@ Screenshot aplikasi akan ditambahkan setelah pengembangan antarmuka selesai.
 
 ## 🗺️ Roadmap Pengembangan
 
-- [x] Inisialisasi project Laravel.
+- [x] Inisialisasi project Laravel 11.
 - [x] Integrasi React dan Inertia.js.
 - [x] Konfigurasi Tailwind CSS.
 - [ ] Pengembangan dashboard utama.
