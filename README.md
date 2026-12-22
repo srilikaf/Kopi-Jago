@@ -1,66 +1,225 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ☕ Kopi Jago Keliling
+
+**Kopi Jago Keliling** adalah aplikasi berbasis web yang dikembangkan untuk mendukung pengelolaan bisnis kopi keliling secara digital. Aplikasi ini dirancang dengan tampilan modern, minimalis, dan responsif untuk memberikan pengalaman penggunaan yang nyaman serta mempermudah pengelolaan operasional bisnis.
+
+---
+
+## ✨ Fitur Utama
+
+- **Dashboard** — Menampilkan ringkasan informasi dan aktivitas bisnis.
+- **Manajemen Produk** — Mengelola data produk dan menu kopi.
+- **Manajemen Kategori** — Mengelompokkan produk berdasarkan kategori.
+- **Manajemen Transaksi** — Mendukung pencatatan dan pengelolaan transaksi.
+- **Manajemen Pengguna** — Pengelolaan akun dan hak akses pengguna.
+- **Responsive Design** — Tampilan yang menyesuaikan berbagai ukuran layar.
+
+*Catatan: Fitur akan disesuaikan dengan implementasi aplikasi yang sedang dikembangkan.*
+
+---
+
+## 🛠️ Teknologi yang Digunakan
+
+| Teknologi | Kegunaan |
+|---|---|
+| Laravel 10 | Backend Framework |
+| React.js | Frontend Library |
+| Inertia.js | Integrasi Laravel dan React |
+| Tailwind CSS 3 | Styling dan UI |
+| MySQL | Database |
+| Vite | Build Tool |
+| Lucide Icons | Ikon antarmuka |
+| Plus Jakarta Sans | Tipografi UI |
+
+---
+
+## 🎨 Design System
+
+Aplikasi menggunakan konsep **Minimalist Corporate SaaS** dengan kombinasi warna yang terinspirasi dari karakteristik kopi.
+
+| Elemen | Warna | Kode |
+|---|---|---|
+| Primary | Espresso | `#3D2418` |
+| Secondary | Caramel | `#A66B45` |
+| Background | Warm White | `#FAF9F6` |
+| Surface | White | `#FFFFFF` |
+| Accent | Cream | `#F5EFE6` |
+| Border | Soft Gray | `#E5E2DE` |
+
+**Typography:**
+- Plus Jakarta Sans — Antarmuka aplikasi.
+- Spline Sans Mono — Kode dan identifikasi data.
+
+---
+
+## 💻 Persyaratan Sistem
+
+Pastikan perangkat telah memiliki:
+
+- PHP 8.1 atau lebih baru.
+- Composer.
+- Node.js dan NPM.
+- MySQL.
+- Git.
+
+---
+
+## 🚀 Instalasi dan Menjalankan Project
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/USERNAME/kopi-jago-keliling.git
+```
+
+### 2. Masuk ke Folder Project
+
+```bash
+cd kopi-jago-keliling
+```
+
+### 3. Install Dependencies Laravel
+
+```bash
+composer install
+```
+
+### 4. Install Dependencies Frontend
+
+```bash
+npm install
+```
+
+### 5. Konfigurasi Environment
+
+Salin file `.env.example` menjadi `.env`.
+
+```bash
+cp .env.example .env
+```
+
+Untuk Windows CMD:
+
+```cmd
+copy .env.example .env
+```
+
+### 6. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 7. Konfigurasi Database
+
+Buat database MySQL, kemudian sesuaikan konfigurasi pada file `.env`.
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kopi_jago_keliling
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 8. Jalankan Migration
+
+```bash
+php artisan migrate
+```
+
+### 9. Jalankan Aplikasi
+
+Buka dua terminal.
+
+**Terminal 1 — Laravel**
+
+```bash
+php artisan serve
+```
+
+**Terminal 2 — Vite**
+
+```bash
+npm run dev
+```
+
+Buka aplikasi melalui browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+---
+
+## 📂 Struktur Project
+
+```text
+kopi-jago-keliling/
+├── app/
+│   ├── Http/
+│   └── Models/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+├── resources/
+│   ├── css/
+│   └── js/
+│       ├── Components/
+│       ├── Layouts/
+│       └── Pages/
+├── routes/
+│   └── web.php
+├── storage/
+├── tests/
+├── .env.example
+├── artisan
+├── composer.json
+├── package.json
+└── vite.config.js
+```
+
+---
+
+## 📸 Preview Aplikasi
+
+Screenshot aplikasi akan ditambahkan setelah pengembangan antarmuka selesai.
+
+---
+
+## 🗺️ Roadmap Pengembangan
+
+- [x] Inisialisasi project Laravel.
+- [x] Integrasi React dan Inertia.js.
+- [x] Konfigurasi Tailwind CSS.
+- [ ] Pengembangan dashboard utama.
+- [ ] Pengembangan manajemen produk.
+- [ ] Pengembangan manajemen kategori.
+- [ ] Pengembangan manajemen transaksi.
+- [ ] Pengembangan manajemen pengguna.
+- [ ] Pengujian sistem.
+- [ ] Deployment aplikasi.
+
+---
+
+## 👨‍💻 Developer
+
+**Kopi Jago Keliling**
+
+Project pengembangan aplikasi pengelolaan bisnis kopi keliling berbasis web.
+
+---
+
+## 📄 License
+
+Project ini dikembangkan untuk kebutuhan pengembangan dan pengelolaan bisnis Kopi Jago Keliling.
+
+---
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  ☕ <strong>Kopi Jago Keliling</strong><br>
+  <i>Bringing Coffee Closer to You.</i>
 </p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
