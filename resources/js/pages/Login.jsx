@@ -1,8 +1,22 @@
 import { useState } from "react";
+import { ArrowRight, Coffee, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import api from "../services/api";
+import { control, primary } from "../components/ui";
+
+const roles = [
+    ["admin", "Admin / Pemilik"],
+    ["petugas", "Petugas outlet"],
+];
 
 export default function Login({ onLogin }) {
-    const [form, setForm] = useState({ email: "", password: "" });
+    const [form, setForm] = useState({
+        role: "admin",
+        email: "",
+        password: "",
+        remember: false,
+    });
+    const [show, setShow] = useState(false);
+    const [help, setHelp] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -23,60 +37,164 @@ export default function Login({ onLogin }) {
             else if (status === 419)
                 setError("Sesi kedaluwarsa. Muat ulang halaman.");
             else setError("Terjadi kesalahan. Coba lagi.");
-        } finally {
             setLoading(false);
         }
     }
 
-    const input = "mt-1 min-h-11 w-full rounded-lg border border-gray-300 px-3";
-
     return (
-        <main className="min-h-screen bg-krem flex items-center justify-center p-4">
+        <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4">
             <form
                 onSubmit={submit}
-                className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow"
+                className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-6 sm:p-8"
             >
-                <h1 className="text-2xl font-bold text-kopi">
-                    Masuk Kopi Jago
-                </h1>
+                <div className="text-center">
+                    <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-white">
+                        <Coffee size={20} aria-hidden="true" />
+                    </span>
+                    <h1 className="mt-3 text-2xl font-semibold">
+                        Kopi Jago Keliling
+                    </h1>
+                    <p className="text-muted">
+                        Masuk untuk mengelola operasional outlet
+                    </p>
+                </div>
+
+                <div
+                    role="group"
+                    aria-label="Jenis akun"
+                    className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1"
+                >
+                    {roles.map(([value, label]) => (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={form.role === value}
+                            onClick={() => {
+                                setForm({ ...form, role: value });
+                                setError("");
+                            }}
+                            className={`min-h-11 rounded-md border text-xs font-medium ${
+                                form.role === value
+                                    ? "border-line bg-surface"
+                                    : "border-transparent"
+                            }`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+
                 {error && (
                     <p
                         role="alert"
-                        className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                        className="rounded-lg bg-danger-soft p-3 text-danger-ink"
                     >
                         {error}
                     </p>
                 )}
-                <label className="block">
-                    Email
+
+                <div>
+                    <label htmlFor="email" className="text-xs font-medium">
+                        Email kerja
+                    </label>
+                    <div className="relative mt-1">
+                        <Mail
+                            size={16}
+                            aria-hidden="true"
+                            className="absolute left-3 top-3.5 text-muted"
+                        />
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            autoComplete="username"
+                            required
+                            autoFocus
+                            className={`${control} pl-10`}
+                            placeholder="nama@kopijago.test"
+                            value={form.email}
+                            onChange={change}
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <div className="flex items-center justify-between">
+                        <label
+                            htmlFor="password"
+                            className="text-xs font-medium"
+                        >
+                            Kata sandi
+                        </label>
+                        <button
+                            type="button"
+                            onClick={() => setHelp(!help)}
+                            aria-expanded={help}
+                            className="min-h-11 text-xs font-medium text-primary"
+                        >
+                            Lupa kata sandi?
+                        </button>
+                    </div>
+                    <div className="relative">
+                        <Lock
+                            size={16}
+                            aria-hidden="true"
+                            className="absolute left-3 top-3.5 text-muted"
+                        />
+                        <input
+                            id="password"
+                            name="password"
+                            type={show ? "text" : "password"}
+                            autoComplete="current-password"
+                            required
+                            className={`${control} px-10 pr-12`}
+                            value={form.password}
+                            onChange={change}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShow(!show)}
+                            aria-label={
+                                show
+                                    ? "Sembunyikan kata sandi"
+                                    : "Tampilkan kata sandi"
+                            }
+                            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted"
+                        >
+                            {show ? (
+                                <EyeOff size={16} aria-hidden="true" />
+                            ) : (
+                                <Eye size={16} aria-hidden="true" />
+                            )}
+                        </button>
+                    </div>
+                    {help && (
+                        <p className="mt-1 text-muted">
+                            Hubungi admin untuk mengatur ulang kata sandi Anda.
+                        </p>
+                    )}
+                </div>
+
+                <label className="flex min-h-11 items-center gap-2 text-muted">
                     <input
-                        className={input}
-                        type="email"
-                        name="email"
-                        value={form.email}
-                        onChange={change}
-                        required
-                        autoFocus
+                        type="checkbox"
+                        className="h-4 w-4 accent-primary"
+                        checked={form.remember}
+                        onChange={(e) =>
+                            setForm({ ...form, remember: e.target.checked })
+                        }
                     />
+                    Tetap masuk di perangkat ini selama 8 jam
                 </label>
-                <label className="block">
-                    Password
-                    <input
-                        className={input}
-                        type="password"
-                        name="password"
-                        value={form.password}
-                        onChange={change}
-                        required
-                    />
-                </label>
-                <button
-                    disabled={loading}
-                    className="min-h-11 w-full rounded-lg bg-daun font-semibold text-white disabled:opacity-60"
-                >
+
+                <button disabled={loading} className={`${primary} w-full`}>
                     {loading ? "Memproses..." : "Masuk"}
+                    {!loading && <ArrowRight size={16} aria-hidden="true" />}
                 </button>
             </form>
+            <p className="text-center text-xs text-muted">
+                Portal operasional internal · Kopi Jago Keliling
+            </p>
         </main>
     );
 }

@@ -5,9 +5,18 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import api from "./services/api";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
+import Outlets from "./pages/Outlets";
+import OutletDetail from "./pages/OutletDetail";
+import Staff from "./pages/Staff";
+import Products from "./pages/Products";
 import AppLayout from "./layouts/AppLayout";
 import { menus } from "./menu";
-import Outlets from "./pages/Outlets";
+
+const pages = {
+    "/outlet": <Outlets />,
+    "/petugas": <Staff />,
+    "/menu": <Products />,
+};
 
 function App() {
     const [user, setUser] = useState(undefined);
@@ -58,14 +67,15 @@ function App() {
                             key={item.path}
                             path={item.path}
                             element={
-                                item.path === "/outlet" ? (
-                                    <Outlets />
-                                ) : (
+                                pages[item.path] ?? (
                                     <Placeholder title={item.label} />
                                 )
                             }
                         />
                     ))}
+                    {user?.role === "admin" && (
+                        <Route path="/outlet/:id" element={<OutletDetail />} />
+                    )}
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
             </Routes>

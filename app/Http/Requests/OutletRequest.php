@@ -23,7 +23,11 @@ class OutletRequest extends FormRequest
             'code' => ['required', 'string', 'max:20', Rule::unique('outlets')->ignore($this->route('outlet'))],
             'name' => ['required', 'string', 'max:100'],
             'route_description' => ['nullable', 'string', 'max:255'],
-            'active' => ['required', 'boolean'],
+            'status' => ['required', Rule::in(['active', 'maintenance', 'inactive'])],
+            'zone' => ['nullable', 'string', 'max:50'],
+            'cart_unit_id' => ['nullable', 'string', 'max:30'],
+            'shift_start' => ['nullable', 'required_with:shift_end', 'date_format:H:i'],
+            'shift_end' => ['nullable', 'required_with:shift_start', 'date_format:H:i'],
         ];
     }
 
@@ -31,7 +35,9 @@ class OutletRequest extends FormRequest
     {
         return [
             'required' => 'Kolom ini wajib diisi.',
+            'required_with' => 'Jam mulai dan selesai harus diisi berpasangan.',
             'max' => 'Maksimal :max karakter.',
+            'date_format' => 'Format jam tidak valid.',
             'code.unique' => 'Kode outlet sudah dipakai.',
         ];
     }

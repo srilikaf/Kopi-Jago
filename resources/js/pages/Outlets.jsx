@@ -1,135 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Pencil, Plus, Search } from "lucide-react";
 import api from "../services/api";
-import { input, outline, primary } from "../components/ui";
-
-const empty = { code: "", name: "", route_description: "", active: true };
-
-function OutletForm({ outlet, onClose, onSaved }) {
-    const dialog = useRef(null);
-    const [form, setForm] = useState({
-        ...outlet,
-        route_description: outlet.route_description ?? "",
-    });
-    const [errors, setErrors] = useState({});
-    const [message, setMessage] = useState("");
-    const [saving, setSaving] = useState(false);
-
-    useEffect(() => {
-        if (!dialog.current.open) dialog.current.showModal();
-    }, []);
-
-    const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-    async function submit(e) {
-        e.preventDefault();
-        setSaving(true);
-        setErrors({});
-        setMessage("");
-        try {
-            if (outlet.id) await api.put(`/outlets/${outlet.id}`, form);
-            else await api.post("/outlets", form);
-            onSaved();
-        } catch (err) {
-            if (err.response?.status === 422)
-                setErrors(err.response.data.errors);
-            else
-                setMessage(
-                    "Gagal menyimpan. Muat ulang halaman lalu coba lagi.",
-                );
-            setSaving(false);
-        }
-    }
-
-    const field = (name, label, props) => (
-        <label className="block">
-            {label}
-            <input
-                className={input}
-                name={name}
-                value={form[name]}
-                onChange={change}
-                {...props}
-            />
-            {errors[name] && (
-                <span role="alert" className="mt-1 block text-danger">
-                    {errors[name][0]}
-                </span>
-            )}
-        </label>
-    );
-
-    return (
-        <dialog
-            ref={dialog}
-            onClose={onClose}
-            aria-labelledby="outlet-form-title"
-            className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-surface p-6 shadow-sm backdrop:bg-black/40"
-        >
-            <form onSubmit={submit} className="space-y-4">
-                <h2 id="outlet-form-title" className="text-lg font-semibold">
-                    {outlet.id ? "Edit outlet" : "Add outlet"}
-                </h2>
-                {message && (
-                    <p
-                        role="alert"
-                        className="rounded-lg bg-danger-soft p-3 text-danger-ink"
-                    >
-                        {message}
-                    </p>
-                )}
-                {field("code", "Kode", {
-                    required: true,
-                    maxLength: 20,
-                    placeholder: "OTL-002",
-                    autoFocus: true,
-                })}
-                {field("name", "Nama outlet", {
-                    required: true,
-                    maxLength: 100,
-                })}
-                {field("route_description", "Lokasi / rute", {
-                    maxLength: 255,
-                })}
-                <label className="flex min-h-11 items-center gap-2">
-                    <input
-                        type="checkbox"
-                        checked={form.active}
-                        onChange={(e) =>
-                            setForm({ ...form, active: e.target.checked })
-                        }
-                    />
-                    Outlet aktif
-                </label>
-                <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className={outline}>
-                        Cancel
-                    </button>
-                    <button disabled={saving} className={primary}>
-                        {saving ? "Menyimpan..." : "Save outlet"}
-                    </button>
-                </div>
-            </form>
-        </dialog>
-    );
-}
+import OutletForm, { StatusBadge, statuses } from "../components/OutletForm";
+import { control, outline, primary } from "../components/ui";
 
 export default function Outlets() {
     const [result, setResult] = useState(null);
-    const [search, setSearch] = useState("");
-    const [page, setPage] = useState(1);
+    const [filter, setFilter] = useState({
+        search: "",
+        status: "",
+        zone: "",
+        page: 1,
+    });
     const [version, setVersion] = useState(0);
     const [error, setError] = useState("");
-    const [editing, setEditing] = useState(null);
+    const [editing, setEditing] = useState(undefined);
 
-    const reload = () => setVersion((v) => v + 1);
+    const update = (name) => (e) =>
+        setFilter({ ...filter, [name]: e.target.value, page: 1 });
+    const goTo = (page) => setFilter({ ...filter, page });
 
     useEffect(() => {
         let cancelled = false;
         const timer = setTimeout(async () => {
             try {
-                const { data } = await api.get("/outlets", {
-                    params: { search, page },
-                });
+                const { data } = await api.get("/outlets", { params: filter });
                 if (!cancelled) {
                     setResult(data);
                     setError("");
@@ -142,44 +38,76 @@ export default function Outlets() {
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [search, page, version]);
-
-    async function toggle(outlet) {
-        if (outlet.active && !window.confirm(`Nonaktifkan ${outlet.name}?`))
-            return;
-        try {
-            await api.put(`/outlets/${outlet.id}`, {
-                ...outlet,
-                active: !outlet.active,
-            });
-            reload();
-        } catch {
-            setError("Gagal mengubah status outlet.");
-        }
-    }
+    }, [filter, version]);
 
     return (
-        <section className="space-y-4">
+        <section className="space-y-6">
+            <p className="text-muted">
+                Operasional › <span className="text-ink">Kelola outlet</span>
+            </p>
+
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold">Outlets</h1>
-                <button onClick={() => setEditing(empty)} className={primary}>
-                    Add outlet
+                <div>
+                    <h1 className="text-2xl font-semibold">Kelola outlet</h1>
+                    <p className="text-muted">
+                        Kelola gerobak kopi, petugas, rute, dan status
+                        operasional.
+                    </p>
+                </div>
+                <button onClick={() => setEditing(null)} className={primary}>
+                    <Plus size={18} aria-hidden="true" /> Tambah outlet
                 </button>
             </div>
 
-            <label className="block max-w-sm">
-                <span className="sr-only">Cari outlet</span>
-                <input
-                    type="search"
-                    className={input}
-                    placeholder="Cari kode atau nama"
-                    value={search}
-                    onChange={(e) => {
-                        setSearch(e.target.value);
-                        setPage(1);
-                    }}
-                />
-            </label>
+            <div className="flex flex-col gap-2 md:flex-row md:items-center">
+                <label className="relative md:w-80">
+                    <span className="sr-only">Cari outlet</span>
+                    <Search
+                        size={16}
+                        aria-hidden="true"
+                        className="absolute left-3 top-3.5 text-muted"
+                    />
+                    <input
+                        type="search"
+                        className={`${control} pl-9`}
+                        placeholder="Cari kode, nama, atau petugas..."
+                        value={filter.search}
+                        onChange={update("search")}
+                    />
+                </label>
+                <select
+                    aria-label="Status"
+                    className={`${control} md:w-44`}
+                    value={filter.status}
+                    onChange={update("status")}
+                >
+                    <option value="">Semua status</option>
+                    {Object.entries(statuses).map(([value, label]) => (
+                        <option key={value} value={value}>
+                            {label}
+                        </option>
+                    ))}
+                </select>
+                <select
+                    aria-label="Zona"
+                    className={`${control} md:w-44`}
+                    value={filter.zone}
+                    onChange={update("zone")}
+                >
+                    <option value="">Semua zona</option>
+                    {result?.zones.map((zone) => (
+                        <option key={zone}>{zone}</option>
+                    ))}
+                </select>
+                {result && (
+                    <p className="text-muted md:ml-auto">
+                        Total armada:{" "}
+                        <span className="font-medium text-ink">
+                            {result.fleet} unit
+                        </span>
+                    </p>
+                )}
+            </div>
 
             {error && (
                 <p
@@ -192,114 +120,127 @@ export default function Outlets() {
 
             {!result ? (
                 !error && <p className="text-muted">Memuat...</p>
-            ) : result.data.length === 0 ? (
-                <p className="rounded-xl border border-line bg-surface p-6 text-muted">
-                    Belum ada outlet yang cocok.
-                </p>
             ) : (
-                <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-                    <table className="w-full min-w-[640px] text-left">
-                        <thead className="bg-accent text-xs text-muted">
-                            <tr>
-                                {[
-                                    "Kode",
-                                    "Nama",
-                                    "Lokasi / rute",
-                                    "Petugas",
-                                    "Status",
-                                    "Aksi",
-                                ].map((h) => (
-                                    <th
-                                        key={h}
-                                        className="px-4 py-3 font-medium"
-                                    >
-                                        {h}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-line">
-                            {result.data.map((outlet) => (
-                                <tr key={outlet.id}>
-                                    <td className="px-4 py-2 font-mono text-xs">
-                                        {outlet.code}
-                                    </td>
-                                    <td className="px-4 py-2 font-medium">
-                                        {outlet.name}
-                                    </td>
-                                    <td className="px-4 py-2 text-muted">
-                                        {outlet.route_description || "-"}
-                                    </td>
-                                    <td className="px-4 py-2">
-                                        {outlet.users
-                                            .map((u) => u.name)
-                                            .join(", ") || "-"}
-                                    </td>
-                                    <td className="px-4 py-2">
-                                        <span
-                                            className={`whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium ${outlet.active ? "bg-success-soft text-success-ink" : "bg-surface-muted text-muted"}`}
+                <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[900px] text-left tabular-nums">
+                            <thead className="bg-surface-muted text-xs">
+                                <tr>
+                                    {[
+                                        "Kode outlet",
+                                        "Nama outlet",
+                                        "Petugas",
+                                        "Rute operasional / lokasi",
+                                        "Pendapatan harian",
+                                        "Status",
+                                        "Aksi",
+                                    ].map((h) => (
+                                        <th
+                                            key={h}
+                                            className="px-4 py-3 font-medium"
                                         >
-                                            {outlet.active
-                                                ? "Aktif"
-                                                : "Nonaktif"}
-                                        </span>
-                                    </td>
-                                    <td className="px-4 py-2">
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={() =>
-                                                    setEditing(outlet)
-                                                }
-                                                className={outline}
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                onClick={() => toggle(outlet)}
-                                                className={outline}
-                                            >
-                                                {outlet.active
-                                                    ? "Nonaktifkan"
-                                                    : "Aktifkan"}
-                                            </button>
-                                        </div>
-                                    </td>
+                                            {h}
+                                        </th>
+                                    ))}
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                                {result.data.map((outlet) => (
+                                    <tr key={outlet.id}>
+                                        <td className="whitespace-nowrap px-4 py-2 font-mono text-xs">
+                                            {outlet.code}
+                                        </td>
+                                        <td className="px-4 py-2 font-medium">
+                                            {outlet.name}
+                                        </td>
+                                        <td className="px-4 py-2 text-muted">
+                                            {outlet.staff
+                                                .map((s) => s.name)
+                                                .join(", ") || "-"}
+                                        </td>
+                                        <td className="px-4 py-2 text-muted">
+                                            {outlet.route_description || "-"}
+                                        </td>
+                                        <td className="px-4 py-2 text-muted">
+                                            -
+                                        </td>
+                                        <td className="px-4 py-2">
+                                            <StatusBadge
+                                                status={outlet.status}
+                                            />
+                                        </td>
+                                        <td className="px-4 py-2">
+                                            <div className="flex gap-2">
+                                                <Link
+                                                    to={`/outlet/${outlet.id}`}
+                                                    className={outline}
+                                                >
+                                                    Detail
+                                                </Link>
+                                                <button
+                                                    onClick={() =>
+                                                        setEditing(outlet)
+                                                    }
+                                                    aria-label={`Ubah ${outlet.name}`}
+                                                    className={outline}
+                                                >
+                                                    <Pencil
+                                                        size={16}
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {result.data.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan="7"
+                                            className="px-4 py-6 text-muted"
+                                        >
+                                            Belum ada outlet yang cocok.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2">
+                        <p className="text-muted">
+                            Menampilkan {result.from ?? 0}–{result.to ?? 0} dari{" "}
+                            {result.total} outlet
+                        </p>
+                        <div className="flex gap-2">
+                            <button
+                                className={outline}
+                                disabled={filter.page <= 1}
+                                onClick={() => goTo(filter.page - 1)}
+                            >
+                                Sebelumnya
+                            </button>
+                            <span className="self-center">
+                                {result.current_page} / {result.last_page}
+                            </span>
+                            <button
+                                className={outline}
+                                disabled={filter.page >= result.last_page}
+                                onClick={() => goTo(filter.page + 1)}
+                            >
+                                Berikutnya
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
 
-            {result && result.last_page > 1 && (
-                <div className="flex items-center justify-end gap-3">
-                    <button
-                        className={outline}
-                        disabled={page <= 1}
-                        onClick={() => setPage(page - 1)}
-                    >
-                        Previous
-                    </button>
-                    <span>
-                        {result.current_page} / {result.last_page}
-                    </span>
-                    <button
-                        className={outline}
-                        disabled={page >= result.last_page}
-                        onClick={() => setPage(page + 1)}
-                    >
-                        Next
-                    </button>
-                </div>
-            )}
-
-            {editing && (
+            {editing !== undefined && (
                 <OutletForm
                     outlet={editing}
-                    onClose={() => setEditing(null)}
+                    onClose={() => setEditing(undefined)}
                     onSaved={() => {
-                        setEditing(null);
-                        reload();
+                        setEditing(undefined);
+                        setVersion((v) => v + 1);
                     }}
                 />
             )}

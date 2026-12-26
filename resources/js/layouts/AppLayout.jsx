@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Coffee, LogOut, Menu, X } from "lucide-react";
+import { useState } from "react";
 
 function Brand() {
     return (
@@ -10,7 +11,7 @@ function Brand() {
             </span>
             <div className="leading-tight">
                 <p className="font-bold text-primary">Kopi Jago</p>
-                <p className="text-xs text-muted">Keliling Ops</p>
+                <p className="text-xs text-muted">Operasional Keliling</p>
             </div>
         </div>
     );
@@ -119,7 +120,7 @@ export default function AppLayout({ user, menu, onLogout }) {
                             <Menu size={18} aria-hidden="true" />
                         </button>
                         <p className="truncate text-sm text-muted">
-                            {user.outlet?.name ?? "All outlets"}
+                            {user.outlet?.name ?? "Semua outlet"}
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -130,7 +131,7 @@ export default function AppLayout({ user, menu, onLogout }) {
                             <p className="text-sm font-semibold">{user.name}</p>
                             <p className="text-xs text-muted">
                                 {user.role === "admin"
-                                    ? "Admin / Owner"
+                                    ? "Admin / Pemilik"
                                     : "Petugas outlet"}
                             </p>
                         </div>
