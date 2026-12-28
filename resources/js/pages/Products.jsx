@@ -454,8 +454,10 @@ export default function Products() {
                                                     : "Nonaktif"}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-2 text-right">
-                                            —
+                                        <td
+                                            className={`whitespace-nowrap px-4 py-2 text-right ${Number(p.stock) ? "" : "text-danger"}`}
+                                        >
+                                            {Number(p.stock ?? 0)} cup
                                         </td>
                                         <td className="px-4 py-2 text-right">
                                             <button

@@ -4,11 +4,16 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import api from "./services/api";
 import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 import Placeholder from "./pages/Placeholder";
 import Outlets from "./pages/Outlets";
 import OutletDetail from "./pages/OutletDetail";
 import Staff from "./pages/Staff";
 import Products from "./pages/Products";
+import Stock from "./pages/Stock";
+import Pos from "./pages/Pos";
+import Sales from "./pages/Sales";
+import Expenses from "./pages/Expenses";
 import AppLayout from "./layouts/AppLayout";
 import { menus } from "./menu";
 
@@ -16,6 +21,7 @@ const pages = {
     "/outlet": <Outlets />,
     "/petugas": <Staff />,
     "/menu": <Products />,
+    "/kasir": <Pos />,
 };
 
 function App() {
@@ -67,8 +73,18 @@ function App() {
                             key={item.path}
                             path={item.path}
                             element={
-                                pages[item.path] ?? (
-                                    <Placeholder title={item.label} />
+                                item.path === "/" && user.role === "admin" ? (
+                                    <Dashboard />
+                                ) : item.path === "/stok" ? (
+                                    <Stock isAdmin={user.role === "admin"} />
+                                ) : item.path === "/transaksi" ? (
+                                    <Sales isAdmin={user.role === "admin"} />
+                                ) : item.path === "/pengeluaran" ? (
+                                    <Expenses isAdmin={user.role === "admin"} />
+                                ) : (
+                                    (pages[item.path] ?? (
+                                        <Placeholder title={item.label} />
+                                    ))
                                 )
                             }
                         />

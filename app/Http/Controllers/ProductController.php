@@ -17,6 +17,7 @@ class ProductController extends Controller
 
         $products = Product::query()
             ->with('category:id,name')
+            ->withSum('stocks as stock', 'quantity')
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
             ->when(ctype_digit($category), fn ($query) => $query->where('category_id', $category))
             ->when(in_array($status, ['1', '0'], true), fn ($query) => $query->where('active', $status === '1'))

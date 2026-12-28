@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { Coffee, LogOut, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Bell, Coffee, LogOut, PanelLeft, X } from "lucide-react";
+import api from "../services/api";
 
 function Brand() {
     return (
@@ -17,7 +17,7 @@ function Brand() {
     );
 }
 
-function Nav({ menu, onSelect }) {
+function Nav({ menu, onSelect, lowStock }) {
     const groups = [...new Set(menu.map((item) => item.group))];
 
     return (
@@ -45,6 +45,15 @@ function Nav({ menu, onSelect }) {
                             >
                                 <Icon size={18} aria-hidden="true" />
                                 {label}
+                                {path === "/stok" && lowStock > 0 && (
+                                    <span className="ml-auto min-w-5 rounded-full bg-danger px-1.5 text-center text-xs font-semibold leading-5 text-white">
+                                        {lowStock}
+                                        <span className="sr-only">
+                                            {" "}
+                                            stok menipis
+                                        </span>
+                                    </span>
+                                )}
                             </NavLink>
                         ))}
                 </div>
@@ -63,6 +72,16 @@ export default function AppLayout({ user, menu, onLogout }) {
         .join("")
         .toUpperCase();
     const closeDrawer = () => drawer.current?.close();
+    const [status, setStatus] = useState(null);
+    const { pathname } = useLocation();
+
+    // Dimuat ulang setiap pindah halaman supaya angkanya tetap baru.
+    useEffect(() => {
+        if (user.role !== "admin") return;
+        api.get("/dashboard/status")
+            .then(({ data }) => setStatus(data))
+            .catch(() => setStatus(null));
+    }, [user.role, pathname]);
 
     useEffect(() => {
         const desktop = window.matchMedia("(min-width: 1024px)");
@@ -80,11 +99,11 @@ export default function AppLayout({ user, menu, onLogout }) {
     return (
         <div className="flex min-h-screen">
             {sidebar && (
-                <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
+                <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-line bg-surface lg:block">
                     <div className="flex h-16 items-center border-b border-line px-4">
                         <Brand />
                     </div>
-                    <Nav menu={menu} />
+                    <Nav menu={menu} lowStock={status?.low_stock} />
                 </aside>
             )}
 
@@ -105,7 +124,11 @@ export default function AppLayout({ user, menu, onLogout }) {
                             <X size={18} aria-hidden="true" />
                         </button>
                     </div>
-                    <Nav menu={menu} onSelect={closeDrawer} />
+                    <Nav
+                        menu={menu}
+                        onSelect={closeDrawer}
+                        lowStock={status?.low_stock}
+                    />
                 </div>
             </dialog>
 
@@ -117,13 +140,41 @@ export default function AppLayout({ user, menu, onLogout }) {
                             aria-label="Buka atau tutup menu"
                             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-accent"
                         >
-                            <Menu size={18} aria-hidden="true" />
+                            <PanelLeft size={18} aria-hidden="true" />
                         </button>
-                        <p className="truncate text-sm text-muted">
-                            {user.outlet?.name ?? "Semua outlet"}
-                        </p>
+                        {status ? (
+                            <p className="flex min-w-0 items-center gap-2 text-sm text-muted">
+                                <span
+                                    aria-hidden="true"
+                                    className="h-2 w-2 shrink-0 rounded-full bg-success"
+                                />
+                                <span className="truncate">
+                                    {status.active} dari {status.open} outlet
+                                    beroperasi
+                                </span>
+                            </p>
+                        ) : (
+                            <p className="truncate text-sm text-muted">
+                                {user.outlet?.name ?? "Semua outlet"}
+                            </p>
+                        )}
                     </div>
                     <div className="flex items-center gap-3">
+                        {status && (
+                            <Link
+                                to="/stok"
+                                aria-label={`Notifikasi: ${status.low_stock} stok menipis`}
+                                className="relative flex h-11 w-11 items-center justify-center rounded-lg border border-line hover:bg-accent"
+                            >
+                                <Bell size={18} aria-hidden="true" />
+                                {status.low_stock > 0 && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger"
+                                    />
+                                )}
+                            </Link>
+                        )}
                         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
                             {initials}
                         </span>
