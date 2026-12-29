@@ -193,12 +193,12 @@ Screenshot aplikasi akan ditambahkan setelah pengembangan antarmuka selesai.
 - [x] Inisialisasi project Laravel 11.
 - [x] Integrasi React dan Inertia.js.
 - [x] Konfigurasi Tailwind CSS.
-- [ ] Pengembangan dashboard utama.
-- [ ] Pengembangan manajemen produk.
-- [ ] Pengembangan manajemen kategori.
-- [ ] Pengembangan manajemen transaksi.
-- [ ] Pengembangan manajemen pengguna.
-- [ ] Pengujian sistem.
+- [x] Pengembangan dashboard utama.
+- [x] Pengembangan manajemen produk.
+- [x] Pengembangan manajemen kategori.
+- [x] Pengembangan manajemen transaksi.
+- [x] Pengembangan manajemen pengguna.
+- [x] Pengujian sistem.
 - [ ] Deployment aplikasi.
 
 ---
