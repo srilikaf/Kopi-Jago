@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Outlet;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Services\SaleService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -37,13 +38,14 @@ class SaleController extends Controller
 
         $data = $request->validate([
             'client_key' => ['required', 'uuid'],
-            'payment_method' => ['required', Rule::in(['cash', 'qris', 'debit'])],
+            'payment_method' => ['required', Rule::in(Setting::paymentMethods())],
             'amount_paid' => ['nullable', 'required_if:payment_method,cash', 'numeric', 'min:0', 'max:999999999'],
             'total' => ['required', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.product_id' => ['required', 'integer', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
         ], [
+            'payment_method.in' => 'Metode pembayaran ini sedang dinonaktifkan.',
             'amount_paid.required_if' => 'Isi uang yang dibayar.',
             'items.required' => 'Keranjang masih kosong.',
             'items.*.quantity.max' => 'Jumlah per produk maksimal :max.',

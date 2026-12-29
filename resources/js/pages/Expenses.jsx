@@ -378,7 +378,9 @@ export default function Expenses({ isAdmin }) {
                     <p className="max-w-md text-muted">
                         {isAdmin
                             ? "Catat dan setujui biaya bahan, es, bensin, perawatan, dan izin di semua outlet."
-                            : "Catat biaya operasional outlet Anda."}
+                            : result?.can_add === false
+                              ? "Pencatatan oleh petugas sedang dinonaktifkan admin."
+                              : "Catat biaya operasional outlet Anda."}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -390,7 +392,7 @@ export default function Expenses({ isAdmin }) {
                     </a>
                     <button
                         onClick={() => setAdding(true)}
-                        disabled={!result}
+                        disabled={!result || result.can_add === false}
                         className={primary}
                     >
                         <Plus size={18} aria-hidden="true" /> Catat pengeluaran

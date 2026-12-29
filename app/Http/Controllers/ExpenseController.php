@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Expense;
 use App\Models\Outlet;
 use App\Models\Sale;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class ExpenseController extends Controller
 
         return response()->json([
             ...$expenses->toArray(),
+            'can_add' => $isAdmin || Setting::current()['staff_expense'],
             'summary' => $this->summary($request),
             'categories' => $isAdmin
                 ? Expense::CATEGORIES
@@ -80,6 +82,8 @@ class ExpenseController extends Controller
         $isAdmin = $user->isAdmin();
 
         abort_if(! $isAdmin && $user->outlet_id === null, 403, 'Anda belum ditugaskan ke outlet.');
+
+        abort_if(! $isAdmin && ! Setting::current()['staff_expense'], 403, 'Pencatatan pengeluaran oleh petugas sedang dinonaktifkan.');
 
         $categories = array_keys(Expense::CATEGORIES);
 

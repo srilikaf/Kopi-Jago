@@ -5,6 +5,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import api from "./services/api";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Reports from "./pages/Reports";
+import Settings from "./pages/Settings";
 import Placeholder from "./pages/Placeholder";
 import Outlets from "./pages/Outlets";
 import OutletDetail from "./pages/OutletDetail";
@@ -22,6 +24,8 @@ const pages = {
     "/petugas": <Staff />,
     "/menu": <Products />,
     "/kasir": <Pos />,
+    "/laporan": <Reports />,
+    "/pengaturan": <Settings />,
 };
 
 function App() {

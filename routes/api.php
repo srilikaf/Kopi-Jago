@@ -6,8 +6,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\OutletController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleHistoryController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StockController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +23,7 @@ Route::middleware('auth')->group(function () {
 
     // Kasir hanya untuk petugas.
     Route::middleware('role:petugas')->group(function () {
+        Route::get('/pos/settings', [SettingController::class, 'pos']);
         Route::get('/pos/products', [SaleController::class, 'catalog']);
         Route::post('/sales', [SaleController::class, 'store']);
     });
@@ -39,6 +42,12 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:admin')->group(function () {
+        Route::get('/settings', [SettingController::class, 'show']);
+        Route::put('/settings', [SettingController::class, 'update']);
+        Route::post('/settings/sign-out-staff', [SettingController::class, 'signOutStaff']);
+
+        Route::get('/reports', [ReportController::class, 'index']);
+        Route::get('/reports/export', [ReportController::class, 'export']);
         Route::get('/dashboard', [DashboardController::class, 'index']);
         Route::get('/dashboard/status', [DashboardController::class, 'status']);
         Route::get('/dashboard/export', [DashboardController::class, 'export']);

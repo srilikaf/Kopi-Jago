@@ -15,7 +15,11 @@ const newKey = () =>
         ).toString(16),
     );
 
-function Receipt({ sale, onClose }) {
+function Receipt({ sale, settings, onClose }) {
+    useEffect(() => {
+        if (settings.auto_print) window.print();
+    }, []);
+
     return (
         <section className="mx-auto max-w-sm space-y-3">
             <style>{`@media print {
@@ -34,8 +38,16 @@ function Receipt({ sale, onClose }) {
                 className="rounded-xl border border-line bg-surface p-5"
             >
                 <div className="text-center">
-                    <p className="font-semibold">Kopi Jago Keliling</p>
+                    <p className="font-semibold">{settings.brand_name}</p>
+                    {settings.legal_name && (
+                        <p className="text-xs text-muted">
+                            {settings.legal_name}
+                        </p>
+                    )}
                     <p className="text-muted">{sale.outlet}</p>
+                    {settings.hotline && (
+                        <p className="text-xs text-muted">{settings.hotline}</p>
+                    )}
                     <p className="font-mono text-xs">{sale.invoice_no}</p>
                     <p className="text-xs text-muted">
                         {new Date(sale.sold_at).toLocaleString("id-ID", {
@@ -78,7 +90,9 @@ function Receipt({ sale, onClose }) {
                         <dd>{rupiah(sale.change)}</dd>
                     </div>
                 </dl>
-                <p className="mt-3 text-center text-muted">Terima kasih</p>
+                <p className="mt-3 text-center text-muted">
+                    {settings.receipt_footer}
+                </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
                 <button onClick={() => window.print()} className={outline}>
@@ -94,6 +108,7 @@ function Receipt({ sale, onClose }) {
 
 export default function Pos() {
     const [products, setProducts] = useState(null);
+    const [settings, setSettings] = useState(null);
     const [cart, setCart] = useState({}); // { idProduk: jumlah }
     const [method, setMethod] = useState("cash");
     const [paid, setPaid] = useState("");
@@ -107,8 +122,17 @@ export default function Pos() {
 
     async function load() {
         try {
-            const { data } = await api.get("/pos/products");
-            setProducts(data);
+            const [menu, config] = await Promise.all([
+                api.get("/pos/products"),
+                api.get("/pos/settings"),
+            ]);
+            setProducts(menu.data);
+            setSettings(config.data);
+            setMethod((current) =>
+                config.data.methods.includes(current)
+                    ? current
+                    : config.data.methods[0],
+            );
         } catch (err) {
             setError(err.response?.data?.message || "Gagal memuat menu.");
         }
@@ -127,6 +151,7 @@ export default function Pos() {
         return (
             <Receipt
                 sale={sale}
+                settings={settings}
                 onClose={() => {
                     setSale(null);
                     setProducts(null);
@@ -149,7 +174,9 @@ export default function Pos() {
             p.name.toLowerCase().includes(search.toLowerCase()),
     );
     const canPay =
-        lines.length > 0 && (method !== "cash" || (paid !== "" && change >= 0));
+        settings !== null &&
+        lines.length > 0 &&
+        (method !== "cash" || (paid !== "" && change >= 0));
 
     function setQuantity(product, quantity) {
         setError("");
@@ -180,7 +207,7 @@ export default function Pos() {
             });
             setCart({});
             setPaid("");
-            setMethod("cash");
+            setMethod(settings.methods[0]);
             setSale(data);
         } catch (err) {
             if (err.response?.status === 422) {
@@ -333,17 +360,23 @@ export default function Pos() {
                         aria-label="Metode pembayaran"
                         className="grid grid-cols-3 gap-2"
                     >
-                        {Object.entries(methods).map(([value, label]) => (
-                            <button
-                                key={value}
-                                type="button"
-                                aria-pressed={method === value}
-                                onClick={() => setMethod(value)}
-                                className={method === value ? primary : outline}
-                            >
-                                {label}
-                            </button>
-                        ))}
+                        {Object.entries(methods)
+                            .filter(([value]) =>
+                                settings?.methods.includes(value),
+                            )
+                            .map(([value, label]) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    aria-pressed={method === value}
+                                    onClick={() => setMethod(value)}
+                                    className={
+                                        method === value ? primary : outline
+                                    }
+                                >
+                                    {label}
+                                </button>
+                            ))}
                     </div>
 
                     {method === "cash" ? (
@@ -397,6 +430,11 @@ export default function Pos() {
                         <p className="text-muted">
                             Pastikan pembayaran {methods[method]} sudah diterima
                             sebelum menyimpan.
+                            {method === "qris" && settings?.qris_nmid && (
+                                <span className="block font-mono text-xs">
+                                    NMID {settings.qris_nmid}
+                                </span>
+                            )}
                         </p>
                     )}
 

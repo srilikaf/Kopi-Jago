@@ -7,6 +7,7 @@ use App\Models\Outlet;
 use App\Models\OutletStock;
 use App\Models\Sale;
 use App\Models\SaleItem;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -60,7 +61,7 @@ class DashboardController extends Controller
         return response()->json([
             'active' => Outlet::where('status', 'active')->count(),
             'open' => Outlet::where('status', '!=', 'inactive')->count(),
-            'low_stock' => $this->lowStock(null)->count(),
+            'low_stock' => Setting::current()['low_stock_alert'] ? $this->lowStock(null)->count() : 0,
         ]);
     }
 

@@ -8,6 +8,7 @@ import {
     ReceiptText,
     Wallet,
     ChartColumn,
+    Settings,
 } from "lucide-react";
 
 export const menus = {
@@ -59,6 +60,12 @@ export const menus = {
             label: "Laporan keuangan",
             icon: ChartColumn,
             group: "Keuangan",
+        },
+        {
+            path: "/pengaturan",
+            label: "Pengaturan",
+            icon: Settings,
+            group: "Sistem",
         },
     ],
     petugas: [
