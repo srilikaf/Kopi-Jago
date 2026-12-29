@@ -11,6 +11,7 @@ use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\StockController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,7 @@ Route::middleware('auth')->group(function () {
 
     // Kasir hanya untuk petugas.
     Route::middleware('role:petugas')->group(function () {
+        Route::get('/my/dashboard', [StaffDashboardController::class, 'index']);
         Route::get('/pos/settings', [SettingController::class, 'pos']);
         Route::get('/pos/products', [SaleController::class, 'catalog']);
         Route::post('/sales', [SaleController::class, 'store']);

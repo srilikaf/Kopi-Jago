@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import api from "./services/api";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import StaffDashboard from "./pages/StaffDashboard";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Placeholder from "./pages/Placeholder";
@@ -77,8 +78,12 @@ function App() {
                             key={item.path}
                             path={item.path}
                             element={
-                                item.path === "/" && user.role === "admin" ? (
-                                    <Dashboard />
+                                item.path === "/" ? (
+                                    user.role === "admin" ? (
+                                        <Dashboard />
+                                    ) : (
+                                        <StaffDashboard name={user.name} />
+                                    )
                                 ) : item.path === "/stok" ? (
                                     <Stock isAdmin={user.role === "admin"} />
                                 ) : item.path === "/transaksi" ? (

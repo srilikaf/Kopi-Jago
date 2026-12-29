@@ -147,7 +147,7 @@ export default function Login({ onLogin }) {
                             type={show ? "text" : "password"}
                             autoComplete="current-password"
                             required
-                            className={`${control} px-10 pr-12`}
+                            className={`${control} pl-10 pr-12`}
                             value={form.password}
                             onChange={change}
                         />
