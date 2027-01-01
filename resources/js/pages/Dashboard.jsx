@@ -240,8 +240,8 @@ export default function Dashboard() {
                         onChange={update("days")}
                     >
                         <option value="1">Hari ini</option>
-                        <option value="7">7 hari terakhir</option>
-                        <option value="30">30 hari terakhir</option>
+                        <option value="7">7 Hari terakhir</option>
+                        <option value="30">30 Hari terakhir</option>
                     </select>
                     <select
                         aria-label="Outlet"
